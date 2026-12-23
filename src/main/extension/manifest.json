@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "video-playback-controller",
-  "version": "1.5.0",
-  "description": "Przewijanie i pauza w PLAY NOW przyciskami oraz klawiaturą. Działa wyłącznie na playnow.pl.",
+  "version": "1.6.0",
+  "description": "Przewijanie, pauza i prędkość odtwarzania w PLAY NOW przyciskami oraz klawiaturą. Działa wyłącznie na playnow.pl.",
   "browser_specific_settings": {
     "gecko": {
       "id": "video-playback-controller@local.invalid",
