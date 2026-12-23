@@ -2,16 +2,17 @@
 (() => {
   'use strict';
   function pickVideo(videos) {
-    return Array.from(videos)
-      .filter(v => {
-        const rect = v.getBoundingClientRect();
-        return v.readyState >= 1 && rect.width > 0 && rect.height > 0;
-      })
-      .sort((a, b) => {
-        const ar = a.getBoundingClientRect();
-        const br = b.getBoundingClientRect();
-        return br.width * br.height - ar.width * ar.height;
-      })[0] || null;
+    let best = null;
+    let bestArea = 0;
+    for (const video of videos) {
+      if (video.readyState < 1) continue;
+      const { width, height } = video.getBoundingClientRect();
+      if (width * height > bestArea) {
+        best = video;
+        bestArea = width * height;
+      }
+    }
+    return best;
   }
 
   function seek(video, seconds) {

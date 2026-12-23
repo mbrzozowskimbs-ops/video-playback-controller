@@ -1,5 +1,6 @@
 const { appendFileSync } = require('node:fs');
 const { createHmac, randomUUID } = require('node:crypto');
+const { assertVersion, assetName } = require('./release-info.cjs');
 
 function amoJwt({ issuer, secret }, now = Date.now) {
   const encode = value => Buffer.from(JSON.stringify(value)).toString('base64url');
@@ -11,7 +12,7 @@ function amoJwt({ issuer, secret }, now = Date.now) {
 // Matching versions in pom.xml, package.json and the manifest are enforced by src/test/js/version.test.cjs, which runs first.
 // Returns state 'new' (submit to AMO), 'released' (nothing to do) or 'incomplete' (in AMO, GitHub Release unfinished).
 async function prepareRelease({ version, addonId, amoCredentials, repository, githubToken, fetchImpl = fetch }) {
-  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Wersja Firefox musi mieć format X.Y.Z.');
+  assertVersion(version);
   if (!addonId || !amoCredentials) throw new Error('Wymagane są ID dodatku, AMO_JWT_ISSUER i AMO_JWT_SECRET.');
   if (!repository || !githubToken) throw new Error('Wymagane są GITHUB_REPOSITORY i GH_TOKEN.');
   // AMO is the source of truth; only the authenticated owner can see unlisted versions.
@@ -31,7 +32,7 @@ async function prepareRelease({ version, addonId, amoCredentials, repository, gi
   if (response.status === 404) return { version, state: 'incomplete' };
   if (!response.ok) throw new Error(`GitHub Release v${version}: HTTP ${response.status}`);
   const assets = new Set((await response.json()).assets.map(asset => asset.name));
-  const complete = ['zip', 'xpi'].every(extension => assets.has(`video-playback-controller-${version}-firefox.${extension}`));
+  const complete = ['zip', 'xpi'].every(extension => assets.has(assetName(version, extension)));
   return { version, state: complete ? 'released' : 'incomplete' };
 }
 
