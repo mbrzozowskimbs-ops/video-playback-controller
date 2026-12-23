@@ -8,6 +8,17 @@
   let panelHovered = false;
   let panelFrame = 0;
 
+  const findVideo = () => controls.pickVideo(document.querySelectorAll('video'));
+
+  // Returns the host of a closed shadow root, isolated from the page's styles and scripts.
+  function createOverlay(css, content) {
+    const host = document.createElement('div');
+    const style = document.createElement('style');
+    style.textContent = `:host{all:initial;position:fixed;z-index:2147483647}${css}`;
+    host.attachShadow({ mode: 'closed' }).append(style, content);
+    return host;
+  }
+
   function mount(host) {
     const parent = document.fullscreenElement || document.documentElement;
     if (host.parentNode !== parent) parent.append(host);
@@ -15,7 +26,7 @@
 
   function hidePanel() {
     panelHovered = false;
-    if (panel) panel.host.hidden = true;
+    if (panel) panel.hidden = true;
   }
 
   // Restarts the hide countdown; the bar stays visible while the pointer is over it.
@@ -25,13 +36,6 @@
   }
 
   function createPanel() {
-    const host = document.createElement('div');
-    const shadow = host.attachShadow({ mode: 'closed' });
-    const style = document.createElement('style');
-    style.textContent = ':host{all:initial;position:fixed;z-index:2147483647;transform:translateX(-50%)}'
-      + 'div{display:flex;gap:6px;padding:6px;background:rgba(20,20,28,.8);border-radius:12px}'
-      + 'button{font:600 15px system-ui;color:white;background:transparent;border:1px solid #777;border-radius:8px;padding:8px 12px;cursor:pointer}'
-      + 'button:hover,button:focus-visible{background:#3a3a48}';
     const bar = document.createElement('div');
     for (const [label, message] of [
       ['−1 min', { action: 'seek', seconds: -60 }],
@@ -56,44 +60,45 @@
     }
     bar.addEventListener('pointerenter', () => { panelHovered = true; scheduleHidePanel(); });
     bar.addEventListener('pointerleave', () => { panelHovered = false; scheduleHidePanel(); });
-    shadow.append(style, bar);
-    return { host };
+    return createOverlay(':host{transform:translateX(-50%)}'
+      + 'div{display:flex;gap:6px;padding:6px;background:rgba(20,20,28,.8);border-radius:12px}'
+      + 'button{font:600 15px system-ui;color:white;background:transparent;border:1px solid #777;border-radius:8px;padding:8px 12px;cursor:pointer}'
+      + 'button:hover,button:focus-visible{background:#3a3a48}', bar);
   }
 
   function showPanel(x, y) {
-    const video = controls.pickVideo(document.querySelectorAll('video'));
+    const video = findVideo();
     const rect = video?.getBoundingClientRect();
     if (!rect || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
     panel ??= createPanel();
-    mount(panel.host);
-    panel.host.style.left = `${rect.left + rect.width / 2}px`;
+    mount(panel);
+    panel.style.left = `${rect.left + rect.width / 2}px`;
     // Above the player's own bottom control bar.
-    panel.host.style.top = `${Math.max(rect.top + 8, rect.bottom - 140)}px`;
-    panel.host.hidden = false;
+    panel.style.top = `${Math.max(rect.top + 8, rect.bottom - 140)}px`;
+    panel.hidden = false;
     scheduleHidePanel();
   }
 
+  function createFeedback() {
+    const label = document.createElement('div');
+    label.setAttribute('role', 'status');
+    label.setAttribute('aria-live', 'polite');
+    const host = createOverlay(':host{top:100px;right:24px;pointer-events:none}'
+      + 'div{font:600 16px system-ui;color:white;background:#20202a;padding:12px 18px;border:1px solid #777;border-radius:10px}', label);
+    return { host, label };
+  }
+
   function showFeedback(text) {
-    if (!feedback?.isConnected) {
-      const host = document.createElement('div');
-      const shadow = host.attachShadow({ mode: 'closed' });
-      const style = document.createElement('style');
-      style.textContent = ':host{all:initial;position:fixed;top:100px;right:24px;z-index:2147483647;pointer-events:none}div{font:600 16px system-ui;color:white;background:#20202a;padding:12px 18px;border:1px solid #777;border-radius:10px}';
-      feedback = document.createElement('div');
-      feedback.setAttribute('role', 'status');
-      feedback.setAttribute('aria-live', 'polite');
-      shadow.append(style, feedback);
-      feedback.hostElement = host;
-    }
-    mount(feedback.hostElement);
-    feedback.textContent = text;
-    feedback.hostElement.hidden = false;
+    feedback ??= createFeedback();
+    mount(feedback.host);
+    feedback.label.textContent = text;
+    feedback.host.hidden = false;
     clearTimeout(feedbackTimer);
-    feedbackTimer = setTimeout(() => { feedback.hostElement.hidden = true; }, 1800);
+    feedbackTimer = setTimeout(() => { feedback.host.hidden = true; }, 1800);
   }
 
   async function perform(message) {
-    const video = controls.pickVideo(document.querySelectorAll('video'));
+    const video = findVideo();
     if (!video) return { ok: false, text: 'Najpierw uruchom program w PLAY NOW.' };
     try {
       let text;
@@ -127,7 +132,7 @@
     ))) return;
     const seconds = { ArrowLeft: -10, ArrowRight: 10, ArrowDown: -60, ArrowUp: 60 }[event.key];
     if (seconds === undefined && event.code !== 'Space') return;
-    if (!controls.pickVideo(document.querySelectorAll('video'))) return;
+    if (!findVideo()) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     void perform(seconds === undefined ? { action: 'toggle' } : { action: 'seek', seconds });

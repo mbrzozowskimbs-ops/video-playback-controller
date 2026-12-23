@@ -28,7 +28,7 @@ jobs:
           node-version: '22'
 
       - name: Run tests
-        run: node --test src/test/js/*.test.cjs
+        run: npm test
 
       - name: Check Firefox release version
         id: version
