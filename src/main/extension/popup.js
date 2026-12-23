@@ -2,7 +2,7 @@
 const statusElement = document.querySelector('#status');
 document.querySelector('#version').textContent = `Wersja ${browser.runtime.getManifest().version}`;
 let busy = false;
-async function send(action, seconds) {
+async function send(message) {
   if (busy) return;
   busy = true;
   const buttons = document.querySelectorAll('button');
@@ -14,7 +14,7 @@ async function send(action, seconds) {
     }
     let response;
     try {
-      response = await browser.tabs.sendMessage(tab.id, { type: 'PLAYNOW_CONTROL', action, seconds }, { frameId: 0 });
+      response = await browser.tabs.sendMessage(tab.id, { type: 'PLAYNOW_CONTROL', ...message }, { frameId: 0 });
     } catch {
       throw new Error('Odśwież kartę PLAY NOW po włączeniu dodatku. Sprawdź jego dostęp do playnow.pl.');
     }
@@ -30,9 +30,12 @@ async function send(action, seconds) {
   }
 }
 document.querySelectorAll('[data-seconds]').forEach(button => {
-  button.addEventListener('click', () => { void send('seek', Number(button.dataset.seconds)); });
+  button.addEventListener('click', () => { void send({ action: 'seek', seconds: Number(button.dataset.seconds) }); });
 });
-document.querySelector('#toggle').addEventListener('click', () => { void send('toggle'); });
+document.querySelectorAll('[data-rate]').forEach(button => {
+  button.addEventListener('click', () => { void send({ action: 'speed', rate: Number(button.dataset.rate) }); });
+});
+document.querySelector('#toggle').addEventListener('click', () => { void send({ action: 'toggle' }); });
 document.querySelector('#custom').addEventListener('submit', event => {
   event.preventDefault();
   const amount = document.querySelector('#seconds').valueAsNumber;
@@ -42,6 +45,6 @@ document.querySelector('#custom').addEventListener('submit', event => {
     statusElement.dataset.error = 'true';
     return;
   }
-  void send('seek', amount * direction);
+  void send({ action: 'seek', seconds: amount * direction });
 });
-void send('status');
+void send({ action: 'status' });
