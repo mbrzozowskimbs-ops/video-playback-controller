@@ -42,7 +42,24 @@
     return video.currentTime - before;
   }
 
-  const api = Object.freeze({ pickVideo, seek });
+  const SPEEDS = Object.freeze([1, 1.25, 1.5, 2]);
+
+  // The player may use a rate outside SPEEDS, so this looks for the nearest one in the given direction.
+  function nextSpeed(rate, step, wrap = false) {
+    const next = step > 0 ? SPEEDS.find(s => s > rate) : SPEEDS.findLast(s => s < rate);
+    if (next !== undefined) return next;
+    return (step > 0) === wrap ? SPEEDS[0] : SPEEDS[SPEEDS.length - 1];
+  }
+
+  function setSpeed(video, rate) {
+    if (!SPEEDS.includes(rate)) throw new Error('Nieprawidłowa prędkość. Wybierz 1×, 1,25×, 1,5× albo 2×.');
+    video.playbackRate = rate;
+    return video.playbackRate;
+  }
+
+  const formatSpeed = rate => `${String(Number(rate.toFixed(2))).replace('.', ',')}×`;
+
+  const api = Object.freeze({ pickVideo, seek, nextSpeed, setSpeed, formatSpeed });
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.PlayNowControls = api;
 })();

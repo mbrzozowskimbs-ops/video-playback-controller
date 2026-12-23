@@ -2,10 +2,10 @@
 
 Własny pilot do PLAY NOW w Firefoksie. Wersja 1.6.0-SNAPSHOT.
 
-Przyciski ±10 sekund, ±1 minuta, własny skok 1–900 sekund oraz odtwarzanie/pauza.
+Przyciski ±10 sekund, ±1 minuta, własny skok 1–900 sekund, odtwarzanie/pauza oraz prędkość 1×, 1,25×, 1,5× i 2×.
 Sterowanie działa także podczas pauzy. Panel otwiera się po kliknięciu ikony dodatku.
 
-Po ruchu myszy nad wideo pojawia się też pasek z przyciskami −1 min, −10 s, odtwarzanie/pauza, +10 s i +1 min.
+Po ruchu myszy nad wideo pojawia się też pasek z przyciskami −1 min, −10 s, odtwarzanie/pauza, +10 s, +1 min i prędkość (kliknięcie wybiera następną).
 Pasek znika po 2,5 s bez ruchu myszy i działa również na pełnym ekranie.
 
 ## Budowanie przez Maven
@@ -74,6 +74,7 @@ Wersje starsze niż 1.3.0 nie mają `update_url`, więc 1.3.0 trzeba raz zainsta
 - Alt + Shift + lewo/prawo: −10 / +10 sekund.
 - Alt + Shift + dół/góra: −1 / +1 minuta.
 - Alt + Shift + spacja: odtwarzanie/pauza.
+- Alt + Shift + przecinek/kropka: wolniej / szybciej.
 - Na Macu Alt oznacza Option (⌥). Aktywna musi być karta PLAY NOW. Skróty nie przechwytują wpisywania w formularzach ani przytrzymania klawisza.
 
 ## Prywatność i ograniczenia
@@ -84,10 +85,11 @@ Wersje starsze niż 1.3.0 nie mają `update_url`, więc 1.3.0 trzeba raz zainsta
 - Polecenia dotyczą największego widocznego wideo w głównej ramce strony. Odtwarzacze w obcych ramkach nie są obsługiwane.
 - Nie przechwytuje strumienia, nie odczytuje kluczy DRM i nie zmienia uprawnień konta. Ograniczenia serwera nadal obowiązują.
 - Nie pokazuje suwaka z procentami: PLAY NOW potrafi zgłaszać nieskończoną długość strumienia. Skoki względne unikają tej niejednoznaczności.
+- Prędkość nie jest zapamiętywana; po wczytaniu nowego materiału może wrócić do 1×.
 - Istniejący dodatek do kółka myszy jest niezależny; ten dodatek nie obsługuje przewijania kółkiem ani touchpadem.
 
 ## Weryfikacja
 
 `mvn clean verify`. Opcjonalnie same testy Node: `npm test`.
 
-Przed podpisaniem: test na działającym PLAY NOW w Firefoksie (panel, pasek nad wideo także na pełnym ekranie, skróty, oba kierunki, pauza, brak programu, inne strony).
+Przed podpisaniem: test na działającym PLAY NOW w Firefoksie (panel, pasek nad wideo także na pełnym ekranie, skróty, oba kierunki, pauza, prędkość, brak programu, inne strony).

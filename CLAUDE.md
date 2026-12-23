@@ -20,9 +20,9 @@ Test ręczny: `about:debugging#/runtime/this-firefox` → „Wczytaj tymczasowy 
 
 ## Architektura
 
-- `core.js`: logika bez DOM strony i bez API `browser` (`pickVideo`, `seek`). W przeglądarce wystawia `globalThis.PlayNowControls`, w Node `module.exports`; tylko dzięki temu jest testowalny. Manifest musi ładować go przed `content.js`.
-- `content.js`: trzy wejścia (wiadomości z popupu, skróty Alt+Shift, pasek nad wideo) schodzą się w `perform({ action: 'seek' | 'toggle' | 'status', seconds })`. Nowe polecenie dodaje się tam, a nie w poszczególnych wejściach.
-- `popup.js`: nie dotyka wideo; wysyła `{ type: 'PLAYNOW_CONTROL', action, seconds }` do ramki 0 aktywnej karty i pokazuje zwrócone `{ ok, text }`.
+- `core.js`: logika bez DOM strony i bez API `browser` (`pickVideo`, `seek`, prędkości). W przeglądarce wystawia `globalThis.PlayNowControls`, w Node `module.exports`; tylko dzięki temu jest testowalny. Manifest musi ładować go przed `content.js`.
+- `content.js`: trzy wejścia (wiadomości z popupu, skróty Alt+Shift, pasek nad wideo) schodzą się w `perform({ action: 'seek' | 'toggle' | 'speed' | 'status', … })`. Nowe polecenie dodaje się tam, a nie w poszczególnych wejściach.
+- `popup.js`: nie dotyka wideo; wysyła `{ type: 'PLAYNOW_CONTROL', action, … }` do ramki 0 aktywnej karty i pokazuje zwrócone `{ ok, text }`.
 
 `content.js` i `popup.js` nie mają testów automatycznych, więc ich zmiany wymagają sprawdzenia w Firefoksie, także na pełnym ekranie.
 

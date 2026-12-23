@@ -42,3 +42,31 @@ test('wybiera widoczny główny odtwarzacz i pomija ukryte wideo', () => {
   assert.equal(controls.pickVideo([hidden, small, main]), main);
   assert.equal(controls.pickVideo([hidden]), null);
 });
+test('zmienia prędkość o krok i zatrzymuje się na końcach listy', () => {
+  assert.equal(controls.nextSpeed(1, 1), 1.25);
+  assert.equal(controls.nextSpeed(2, -1), 1.5);
+  assert.equal(controls.nextSpeed(2, 1), 2);
+  assert.equal(controls.nextSpeed(1, -1), 1);
+});
+test('przycisk na pasku po najwyższej prędkości wraca do 1×', () => {
+  assert.equal(controls.nextSpeed(1.5, 1, true), 2);
+  assert.equal(controls.nextSpeed(2, 1, true), 1);
+});
+test('obsługuje prędkość spoza listy ustawioną przez odtwarzacz', () => {
+  assert.equal(controls.nextSpeed(1.1, 1), 1.25);
+  assert.equal(controls.nextSpeed(1.1, -1), 1);
+  assert.equal(controls.nextSpeed(0.5, -1), 1);
+  assert.equal(controls.nextSpeed(3, 1), 2);
+});
+test('ustawia tylko prędkości z listy', () => {
+  const v = { playbackRate: 1 };
+  assert.equal(controls.setSpeed(v, 1.5), 1.5);
+  for (const value of [0, -1, 3, NaN, '2', undefined]) {
+    assert.throws(() => controls.setSpeed(v, value), /Nieprawidłowa prędkość/);
+    assert.equal(v.playbackRate, 1.5);
+  }
+});
+test('zapisuje prędkość z polskim przecinkiem', () => {
+  assert.equal(controls.formatSpeed(1), '1×');
+  assert.equal(controls.formatSpeed(1.25), '1,25×');
+});

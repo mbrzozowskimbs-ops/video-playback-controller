@@ -41,37 +41,42 @@
     }, 2500);
   }
 
-  // Shows what the button will do next, also when the player itself changes the state.
-  function updateToggle() {
+  function setButton(button, text, label) {
+    if (button.ariaLabel === label) return;
+    button.ariaLabel = label;
+    button.textContent = text;
+  }
+
+  // Keeps the bar in step with the video, also when the player itself changes the state.
+  function updatePanel() {
     const video = panel && findVideo();
     if (!video) return;
-    const label = video.paused ? 'Odtwarzaj' : 'Pauza';
-    if (panel.toggle.ariaLabel === label) return;
-    panel.toggle.ariaLabel = label;
-    // U+FE0E asks for a plain text glyph instead of an emoji.
-    panel.toggle.textContent = video.paused ? '▶\uFE0E' : '⏸\uFE0E';
+    // The toggle shows what it will do next. U+FE0E asks for a plain text glyph instead of an emoji.
+    if (video.paused) setButton(panel.toggle, '▶\uFE0E', 'Odtwarzaj');
+    else setButton(panel.toggle, '⏸\uFE0E', 'Pauza');
+    const speed = controls.formatSpeed(video.playbackRate);
+    setButton(panel.speed, speed, `Prędkość ${speed}, zmień`);
   }
 
   function createPanel() {
     const bar = document.createElement('div');
     bar.setAttribute('role', 'group');
     bar.setAttribute('aria-label', 'Sterowanie odtwarzaniem');
-    let toggle;
+    const buttons = {};
     for (const [text, label, message] of [
       ['−1 min', 'Cofnij o 1 minutę', { action: 'seek', seconds: -60 }],
       ['−10 s', 'Cofnij o 10 sekund', { action: 'seek', seconds: -10 }],
       ['', '', { action: 'toggle' }],
       ['+10 s', 'Przewiń o 10 sekund', { action: 'seek', seconds: 10 }],
       ['+1 min', 'Przewiń o 1 minutę', { action: 'seek', seconds: 60 }],
+      ['', '', { action: 'speed', step: 1, wrap: true }],
     ]) {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = text;
       button.setAttribute('aria-label', label);
-      if (message.action === 'toggle') {
-        toggle = button;
-        toggle.className = 'toggle';
-      }
+      button.className = message.action;
+      buttons[message.action] = button;
       button.addEventListener('click', event => {
         event.stopPropagation();
         scheduleHidePanel();
@@ -95,9 +100,9 @@
     const host = createOverlay(':host{transform:translateX(-50%)}'
       + 'div{display:flex;gap:6px;padding:6px;background:rgba(20,20,28,.8);border-radius:12px}'
       + 'button{font:600 15px system-ui;color:white;background:transparent;border:1px solid #777;border-radius:8px;padding:8px 12px;cursor:pointer}'
-      + '.toggle{min-width:52px}'
+      + '.toggle{min-width:52px}.speed{min-width:76px}'
       + 'button:hover,button:focus-visible{background:#3a3a48}', bar);
-    return { host, toggle };
+    return { host, toggle: buttons.toggle, speed: buttons.speed };
   }
 
   function showPanel(x, y) {
@@ -105,7 +110,7 @@
     const rect = video?.getBoundingClientRect();
     if (!rect || x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) return;
     panel ??= createPanel();
-    updateToggle();
+    updatePanel();
     mount(panel.host);
     panel.host.style.left = `${rect.left + rect.width / 2}px`;
     // Above the player's own bottom control bar.
@@ -143,8 +148,13 @@
       } else if (message.action === 'toggle') {
         if (video.paused) { await video.play(); text = 'Odtwarzanie'; }
         else { video.pause(); text = 'Pauza'; }
+      } else if (message.action === 'speed') {
+        const rate = message.rate ?? controls.nextSpeed(video.playbackRate, message.step, message.wrap);
+        text = `Prędkość ${controls.formatSpeed(controls.setSpeed(video, rate))}`;
       } else if (message.action === 'status') {
-        return { ok: true, text: video.paused ? 'Program jest na pauzie.' : 'Program jest odtwarzany.' };
+        const state = video.paused ? 'Program jest na pauzie.' : 'Program jest odtwarzany.';
+        const speed = video.playbackRate === 1 ? '' : ` Prędkość ${controls.formatSpeed(video.playbackRate)}.`;
+        return { ok: true, text: state + speed };
       } else return { ok: false, text: 'Nieznane polecenie.' };
       showFeedback(text);
       return { ok: true, text };
@@ -166,11 +176,16 @@
       el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName)
     ))) return;
     const seconds = { ArrowLeft: -10, ArrowRight: 10, ArrowDown: -60, ArrowUp: 60 }[event.key];
-    if (seconds === undefined && event.code !== 'Space') return;
-    if (!findVideo()) return;
+    // Alt and Shift change the typed character, so these keys are matched by position.
+    const message = seconds !== undefined ? { action: 'seek', seconds } : {
+      Space: { action: 'toggle' },
+      Comma: { action: 'speed', step: -1 },
+      Period: { action: 'speed', step: 1 },
+    }[event.code];
+    if (!message || !findVideo()) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    void perform(seconds === undefined ? { action: 'toggle' } : { action: 'seek', seconds });
+    void perform(message);
   }, true);
 
   document.addEventListener('mousemove', event => {
@@ -183,7 +198,7 @@
   }, { capture: true, passive: true });
 
   // Media events do not bubble, but they can be captured.
-  for (const type of ['play', 'pause']) document.addEventListener(type, updateToggle, true);
+  for (const type of ['play', 'pause', 'ratechange']) document.addEventListener(type, updatePanel, true);
 
   document.addEventListener('fullscreenchange', hidePanel);
 })();
