@@ -14,7 +14,8 @@
   function createOverlay(css, content) {
     const host = document.createElement('div');
     const style = document.createElement('style');
-    style.textContent = `:host{all:initial;position:fixed;z-index:2147483647}${css}`;
+    // all:initial overrides the browser's own [hidden] rule, so hiding needs an explicit one.
+    style.textContent = `:host{all:initial;position:fixed;z-index:2147483647}:host([hidden]){display:none}${css}`;
     host.attachShadow({ mode: 'closed' }).append(style, content);
     return host;
   }
