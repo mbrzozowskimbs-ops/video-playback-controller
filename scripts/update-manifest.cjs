@@ -1,13 +1,15 @@
+const { assertVersion, assetName } = require('./release-info.cjs');
+
 // Firefox reads this file from gecko.update_url to find the signed XPI of the latest release.
 // https://extensionworkshop.com/documentation/manage/updating-your-extension/
 function updateManifest({ addonId, version, repository }) {
-  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Wersja Firefox musi mieć format X.Y.Z.');
+  assertVersion(version);
   return {
     addons: {
       [addonId]: {
         updates: [{
           version,
-          update_link: `https://github.com/${repository}/releases/download/v${version}/video-playback-controller-${version}-firefox.xpi`,
+          update_link: `https://github.com/${repository}/releases/download/v${version}/${assetName(version, 'xpi')}`,
         }],
       },
     },
