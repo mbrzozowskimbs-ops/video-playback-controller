@@ -47,4 +47,15 @@ document.querySelector('#custom').addEventListener('submit', event => {
   }
   void send({ action: 'seek', seconds: amount * direction });
 });
+// Firefox treats MV3 host permissions as optional. Without them the content scripts start only after a click on the icon.
+const access = { origins: browser.runtime.getManifest().host_permissions };
+const accessElement = document.querySelector('#access');
+document.querySelector('#grant').addEventListener('click', async () => {
+  // Must be called directly in the click handler; Firefox rejects requests without a user action.
+  if (!await browser.permissions.request(access)) return;
+  accessElement.hidden = true;
+  statusElement.textContent = 'Dostęp włączony. Odśwież kartę PLAY NOW.';
+  statusElement.dataset.error = 'false';
+});
+void browser.permissions.contains(access).then(granted => { accessElement.hidden = granted; });
 void send({ action: 'status' });

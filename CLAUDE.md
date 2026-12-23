@@ -28,6 +28,7 @@ Test ręczny: `about:debugging#/runtime/this-firefox` → „Wczytaj tymczasowy 
 
 Nieoczywiste zachowania, które trzeba zachować:
 
+- Firefox traktuje `host_permissions` w MV3 jako opcjonalne. Bez zgody `content.js` startuje dopiero po kliknięciu ikony, dlatego panel sprawdza `permissions.contains` i proponuje `permissions.request`.
 - PLAY NOW zgłasza `duration` jako `Infinity` lub `Number.MAX_VALUE`, dlatego skoki są względne i ograniczane przez `video.seekable` (z przeskakiwaniem przerw między zakresami), a interfejs nie ma suwaka z procentami.
 - Elementy wstawiane w stronę są w zamkniętym shadow DOM, a `mount()` przenosi je do `document.fullscreenElement`; inaczej nie byłyby widoczne na pełnym ekranie.
 - Zdarzenia wskaźnika na pasku mają `stopPropagation`, żeby nie docierały do odtwarzacza pod spodem.

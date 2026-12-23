@@ -77,6 +77,11 @@ Wersje starsze niż 1.3.0 nie mają `update_url`, więc 1.3.0 trzeba raz zainsta
 - Alt + Shift + przecinek/kropka: wolniej / szybciej.
 - Na Macu Alt oznacza Option (⌥). Aktywna musi być karta PLAY NOW. Skróty nie przechwytują wpisywania w formularzach ani przytrzymania klawisza.
 
+## Gdy pasek i skróty nie działają
+
+Jeśli pasek pojawia się dopiero po otwarciu panelu, dodatek nie ma stałego dostępu do `playnow.pl`.
+Kliknij „Zezwól na stałe” w panelu albo włącz dostęp w `about:addons` → video-playback-controller → „Uprawnienia i dane”, a potem odśwież kartę PLAY NOW.
+
 ## Prywatność i ograniczenia
 
 - Jedyny host: `https://playnow.pl/*`; bez dostępu do innych domen, ciasteczek, historii, schowka, pobierania ani konta.
